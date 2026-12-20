@@ -8,6 +8,7 @@ use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
+use percent_encoding::percent_decode_str;
 use walkdir::WalkDir;
 use rust_i18n::t;
 
@@ -200,14 +201,12 @@ impl ResourceHandler {
 
     /// Add a path offset to all linked urls and images src
     pub fn add_offset(link_offset: &Path, image_offset: &Path, ast: &mut [Token]) {
-        if link_offset == Path::new("") && image_offset == Path::new("") {
-            // nothing do to
-            return;
-        }
+        let has_offset =
+            !link_offset.as_os_str().is_empty() || !image_offset.as_os_str().is_empty();
         for token in ast {
             match *token {
                 Token::Link(ref mut url, _, ref mut v) => {
-                    if ResourceHandler::is_local(url) {
+                    if has_offset && ResourceHandler::is_local(url) {
                         let new_url = format!("{}", link_offset.join(&url).display());
                         *url = new_url;
                     }
@@ -216,8 +215,16 @@ impl ResourceHandler {
                 Token::Image(ref mut url, _, ref mut v)
                 | Token::StandaloneImage(ref mut url, _, ref mut v) => {
                     if ResourceHandler::is_local(url) {
-                        let new_url = format!("{}", image_offset.join(&url).display());
-                        *url = new_url;
+                        let mut path = image_offset.join(&url);
+                        if url.contains('%') && !path.exists() {
+                            if let Ok(decoded) = percent_decode_str(url).decode_utf8() {
+                                let decoded_path = image_offset.join(decoded.as_ref());
+                                if decoded_path.is_file() {
+                                    path = decoded_path;
+                                }
+                            }
+                        }
+                        *url = path.display().to_string();
                     }
                     Self::add_offset(link_offset, image_offset, v);
                 }
