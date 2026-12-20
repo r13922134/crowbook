@@ -933,7 +933,8 @@ impl<'a> Book<'a> {
         let res_base_img = self.options.get_path("resources.base_path.images");
         let res_base_lnk = self.options.get_path("resources.base_path.links");
         let mut link_offset = offset;
-        let mut image_offset = offset;
+        let default_image_offset = self.root.join(offset);
+        let mut image_offset = default_image_offset.as_path();
         if let Ok(ref path) = res_base {
             link_offset = Path::new(path);
             image_offset = Path::new(path);

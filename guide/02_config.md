@@ -1017,8 +1017,8 @@ The `path` type might puzzle you a bit, but it's equivalent to a string, except 
 #### `resources.base_path.images`
 
 - **type**: path
-- **default value**: `.`
--  Set base path but only for images. Useless if resources.base_path is set
+- **default value**: `not set`
+-  Override the base path for images. By default, Markdown images are relative to their Markdown file, and the cover and HTML icon are relative to the book configuration. `resources.base_path` takes precedence for Markdown images.
 
 #### `resources.base_path.files`
 

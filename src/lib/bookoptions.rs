@@ -120,7 +120,7 @@ resources.files:strvec               # {rs_files}
 resources.out_path:path:data         # {rs_out}
 resources.base_path:path             # {rs_base}
 resources.base_path.links:path       # {rs_links}
-resources.base_path.images:path:.    # {rs_img}
+resources.base_path.images:path      # {rs_img}
 resources.base_path.files:path:.     # {rs_base_files}
 resources.base_path.templates:path:. # {rs_tmpl}
 
@@ -804,8 +804,12 @@ impl BookOptions {
 
             "cover" | "html.icon" => {
                 // Translate according to resources.base_path.images
-                let base = self.get_path("resources.base_path.images").unwrap();
-                Path::new(&base).join(path)
+                let base = self
+                    .get_path("resources.base_path.images")
+                    .or_else(|_| self.get_path("resources.base_path"))
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|_| self.root.clone());
+                base.join(path)
             }
 
             "output.epub"
